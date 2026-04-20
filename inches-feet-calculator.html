@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inches & Feet Calculator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .container {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    padding: 32px;
+    max-width: 520px;
+    width: 100%;
+  }
+  h1 {
+    color: #333;
+    margin-bottom: 24px;
+    text-align: center;
+    font-size: 24px;
+  }
+  .tabs {
+    display: flex;
+    border-bottom: 2px solid #eee;
+    margin-bottom: 24px;
+  }
+  .tab {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 600;
+    color: #888;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    color: #667eea;
+    border-bottom-color: #667eea;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .row label {
+    min-width: 90px;
+    font-weight: 600;
+    color: #555;
+  }
+  input[type="number"] {
+    flex: 1;
+    min-width: 100px;
+    padding: 10px 12px;
+    font-size: 16px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="number"]:focus { border-color: #667eea; }
+  .operator {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 14px 0;
+  }
+  .op-btn {
+    width: 44px;
+    height: 44px;
+    border: 2px solid #ddd;
+    background: #fff;
+    border-radius: 8px;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .op-btn.active {
+    background: #667eea;
+    color: #fff;
+    border-color: #667eea;
+  }
+  .result {
+    margin-top: 20px;
+    padding: 18px;
+    background: #f7f8fc;
+    border-radius: 10px;
+    border-left: 4px solid #667eea;
+  }
+  .result-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #888;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .result-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 4px;
+  }
+  .result-alt {
+    font-size: 14px;
+    color: #666;
+  }
+  .clear-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 10px;
+    background: #f0f0f0;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    color: #666;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .clear-btn:hover { background: #e0e0e0; }
+  .calc-row {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .calc-row.scalar {
+    grid-template-columns: auto 1fr auto;
+  }
+  .row-op {
+    width: 44px;
+    height: 44px;
+    border: 2px solid #ddd;
+    background: #fff;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #667eea;
+  }
+  .row-op:hover { border-color: #667eea; }
+  .row-remove {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: #fee;
+    color: #c33;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .row-remove:hover { background: #fdd; }
+  .row-remove:disabled { opacity: 0.3; cursor: not-allowed; }
+  .add-row-btn {
+    width: 100%;
+    padding: 10px;
+    margin-top: 4px;
+    background: #eef;
+    border: 2px dashed #667eea;
+    color: #667eea;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .add-row-btn:hover { background: #dde4ff; }
+  .hint {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Inches &amp; Feet Calculator</h1>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="convert">Convert</div>
+    <div class="tab" data-tab="math">Calculate</div>
+  </div>
+
+  <!-- Convert panel -->
+  <div class="panel active" id="convert">
+    <div class="row">
+      <label>Feet</label>
+      <input type="number" id="cFeet" step="any" placeholder="0">
+    </div>
+    <div class="row">
+      <label>Inches</label>
+      <input type="number" id="cInches" step="any" placeholder="0">
+    </div>
+
+    <div class="result">
+      <div class="result-label">Total</div>
+      <div class="result-value" id="cTotalFtIn">0 ft 0 in</div>
+      <div class="result-alt" id="cDecimal">0 ft · 0 in</div>
+    </div>
+
+    <button class="clear-btn" onclick="clearConvert()">Clear</button>
+  </div>
+
+  <!-- Calculate panel -->
+  <div class="panel" id="math">
+    <div class="hint">Click the operator button to cycle: + → − → × → ÷. Evaluated left to right.</div>
+    <div id="rowsContainer"></div>
+
+    <button class="add-row-btn" id="addRowBtn">+ Add value</button>
+
+    <div class="result">
+      <div class="result-label">Result</div>
+      <div class="result-value" id="mResult">0 ft 0 in</div>
+      <div class="result-alt" id="mAlt">0 in total · 0 ft decimal</div>
+    </div>
+
+    <button class="clear-btn" onclick="clearMath()">Clear all</button>
+  </div>
+</div>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  function num(id) {
+    const v = parseFloat(document.getElementById(id).value);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function numVal(el) {
+    const v = parseFloat(el.value);
+    return isNaN(v) ? 0 : v;
+  }
+
+  function formatFtIn(totalInches) {
+    const negative = totalInches < 0;
+    const abs = Math.abs(totalInches);
+    const feet = Math.floor(abs / 12);
+    const inches = abs - feet * 12;
+    const inchesStr = Number.isInteger(inches) ? inches.toString() : inches.toFixed(3).replace(/\.?0+$/, '');
+    return (negative ? '−' : '') + feet + ' ft ' + inchesStr + ' in';
+  }
+
+  // Convert logic
+  function updateConvert() {
+    const ft = num('cFeet');
+    const inch = num('cInches');
+    const totalInches = ft * 12 + inch;
+    const totalFeet = totalInches / 12;
+    document.getElementById('cTotalFtIn').textContent = formatFtIn(totalInches);
+    document.getElementById('cDecimal').textContent =
+      totalFeet.toFixed(4).replace(/\.?0+$/, '') + ' ft · ' +
+      totalInches.toFixed(4).replace(/\.?0+$/, '') + ' in';
+  }
+
+  ['cFeet', 'cInches'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateConvert);
+  });
+
+  function clearConvert() {
+    document.getElementById('cFeet').value = '';
+    document.getElementById('cInches').value = '';
+    updateConvert();
+  }
+
+  // Multi-row math logic
+  const OPS = ['+', '-', '*', '/'];
+  const OP_SYMBOLS = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+  const rowsContainer = document.getElementById('rowsContainer');
+
+  function createRow(op) {
+    const row = document.createElement('div');
+    row.className = 'calc-row';
+    row.dataset.op = op;
+
+    const opBtn = document.createElement('button');
+    opBtn.className = 'row-op';
+    opBtn.type = 'button';
+    opBtn.textContent = OP_SYMBOLS[op];
+    opBtn.addEventListener('click', () => {
+      const currentIdx = OPS.indexOf(row.dataset.op);
+      const nextOp = OPS[(currentIdx + 1) % OPS.length];
+      row.dataset.op = nextOp;
+      opBtn.textContent = OP_SYMBOLS[nextOp];
+      renderRowInputs(row);
+      updateMath();
+    });
+    row.appendChild(opBtn);
+
+    // Container for inputs (varies by op)
+    const inputsWrapper = document.createElement('div');
+    inputsWrapper.className = 'inputs-wrapper';
+    inputsWrapper.style.display = 'contents';
+    row.appendChild(inputsWrapper);
+
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'row-remove';
+    removeBtn.type = 'button';
+    removeBtn.textContent = '×';
+    removeBtn.title = 'Remove';
+    removeBtn.addEventListener('click', () => {
+      if (rowsContainer.children.length > 1) {
+        row.remove();
+        updateMath();
+        updateRemoveButtons();
+      }
+    });
+    row.appendChild(removeBtn);
+
+    renderRowInputs(row);
+    rowsContainer.appendChild(row);
+    updateRemoveButtons();
+    return row;
+  }
+
+  function renderRowInputs(row) {
+    // Clear existing inputs (keep op btn at index 0 and remove btn at last)
+    const children = Array.from(row.children);
+    children.forEach(c => {
+      if (c.classList.contains('input-cell')) c.remove();
+    });
+
+    const isScalar = row.dataset.op === '*' || row.dataset.op === '/';
+    row.classList.toggle('scalar', isScalar);
+
+    const removeBtn = row.querySelector('.row-remove');
+
+    if (isScalar) {
+      const scalar = document.createElement('input');
+      scalar.type = 'number';
+      scalar.step = 'any';
+      scalar.placeholder = row.dataset.op === '*' ? 'multiply by' : 'divide by';
+      scalar.className = 'input-cell scalar-input';
+      scalar.addEventListener('input', updateMath);
+      row.insertBefore(scalar, removeBtn);
+    } else {
+      const ft = document.createElement('input');
+      ft.type = 'number';
+      ft.step = 'any';
+      ft.placeholder = 'ft';
+      ft.className = 'input-cell ft-input';
+      ft.addEventListener('input', updateMath);
+      row.insertBefore(ft, removeBtn);
+
+      const inch = document.createElement('input');
+      inch.type = 'number';
+      inch.step = 'any';
+      inch.placeholder = 'in';
+      inch.className = 'input-cell in-input';
+      inch.addEventListener('input', updateMath);
+      row.insertBefore(inch, removeBtn);
+    }
+  }
+
+  function updateRemoveButtons() {
+    const rows = rowsContainer.querySelectorAll('.calc-row');
+    rows.forEach((r, i) => {
+      const btn = r.querySelector('.row-remove');
+      btn.disabled = rows.length === 1;
+      // First row can only be + or -
+      if (i === 0 && (r.dataset.op === '*' || r.dataset.op === '/')) {
+        r.dataset.op = '+';
+        r.querySelector('.row-op').textContent = '+';
+        renderRowInputs(r);
+      }
+    });
+  }
+
+  function updateMath() {
+    const rows = rowsContainer.querySelectorAll('.calc-row');
+    let total = 0;
+    let error = null;
+
+    rows.forEach((row, i) => {
+      const op = row.dataset.op;
+      if (op === '*' || op === '/') {
+        const s = numVal(row.querySelector('.scalar-input'));
+        if (op === '*') {
+          total = total * s;
+        } else {
+          if (s === 0) {
+            error = 'Cannot divide by zero';
+            return;
+          }
+          total = total / s;
+        }
+      } else {
+        const ft = numVal(row.querySelector('.ft-input'));
+        const inch = numVal(row.querySelector('.in-input'));
+        const value = ft * 12 + inch;
+        if (i === 0) {
+          total = op === '-' ? -value : value;
+        } else {
+          total = op === '+' ? total + value : total - value;
+        }
+      }
+    });
+
+    if (error) {
+      document.getElementById('mResult').textContent = '—';
+      document.getElementById('mAlt').textContent = error;
+      return;
+    }
+
+    document.getElementById('mResult').textContent = formatFtIn(total);
+    document.getElementById('mAlt').textContent =
+      total.toFixed(4).replace(/\.?0+$/, '') + ' in total · ' +
+      (total / 12).toFixed(4).replace(/\.?0+$/, '') + ' ft decimal';
+  }
+
+  document.getElementById('addRowBtn').addEventListener('click', () => {
+    createRow('+');
+  });
+
+  function clearMath() {
+    rowsContainer.innerHTML = '';
+    createRow('+');
+    createRow('+');
+    updateMath();
+  }
+
+  // Initialize with two rows
+  createRow('+');
+  createRow('+');
+
+  // Initialize
+  updateConvert();
+  updateMath();
+
+</script>
+</body>
+</html>
